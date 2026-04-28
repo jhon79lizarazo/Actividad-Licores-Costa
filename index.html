@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gestión de Campo · Field Sales Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:#1E4D8C; --primary-deep:#0D2B5C; --primary-mid:#2A5FAA;
+  --accent:#E8A020; --accent-soft:#FFF8E7; --accent-border:rgba(232,160,32,0.25);
+  --soft:#EEF3FB; --soft2:#F7F9FD; --cream:#F5F8FF;
+  --gray:#6B7A99; --dark:#0D1B38;
+  --border:rgba(30,77,140,0.14);
+  --shadow-sm:0 2px 14px rgba(13,43,92,0.08);
+  --success:#1C8C4A; --success-soft:#E6F5EC; --success-border:rgba(28,140,74,0.2);
+  --danger:#C0392B; --danger-soft:#FDECEA;
+  --step-active:#1E4D8C; --step-done:#1C8C4A; --step-idle:#C9D5E8;
+  --radius:16px; --radius-sm:10px; --radius-xs:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;
+  background-image:radial-gradient(ellipse at 0% 0%,rgba(30,77,140,.07) 0%,transparent 55%),
+                   radial-gradient(ellipse at 100% 100%,rgba(13,43,92,.06) 0%,transparent 55%);}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--primary-deep) 0%,var(--primary) 55%,var(--primary-mid) 100%);
+  padding:1.75rem 1.5rem 1.25rem;position:relative;overflow:hidden;}
+.header::before{content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.header-inner{position:relative;z-index:1;max-width:520px;margin:0 auto;}
+.logo-wrap{display:flex;align-items:center;gap:12px;margin-bottom:.5rem;}
+.logo-icon{width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:14px;display:flex;
+  align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);font-size:22px;}
+.logo-text{color:white;}
+.logo-text h1{font-size:1.5rem;font-weight:900;letter-spacing:-.03em;line-height:1;}
+.logo-text p{font-size:.62rem;font-weight:600;letter-spacing:.22em;opacity:.7;text-transform:uppercase;margin-top:2px;}
+.header-sub{background:rgba(255,255,255,.1);border-radius:10px;padding:7px 12px;font-size:.68rem;
+  color:rgba(255,255,255,.85);font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.12);margin-top:6px;}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{max-width:520px;margin:0 auto;padding:1rem 1rem 0;}
+.progress-steps{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.step-node{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;font-weight:900;transition:all .3s;border:2px solid var(--step-idle);background:white;color:var(--step-idle);}
+.step-circle.active{border-color:var(--step-active);background:var(--step-active);color:white;box-shadow:0 3px 10px rgba(30,77,140,.3);}
+.step-circle.done{border-color:var(--step-done);background:var(--step-done);color:white;}
+.step-label{font-size:.48rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);text-align:center;line-height:1.2;max-width:52px;}
+.step-label.active{color:var(--step-active);}
+.step-label.done{color:var(--step-done);}
+.step-line{height:2px;flex:1;background:var(--step-idle);border-radius:2px;margin-bottom:14px;transition:background .3s;}
+.step-line.done{background:var(--step-done);}
+.progress-info{text-align:center;font-size:.62rem;font-weight:700;color:var(--gray);margin-top:.5rem;letter-spacing:.08em;text-transform:uppercase;}
+
+/* ── MAIN ── */
+.main{max-width:520px;margin:0 auto;padding:1rem;}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+
+/* ── CARD ── */
+.card{background:white;border-radius:var(--radius);border:1px solid var(--border);
+  padding:1.25rem;margin-bottom:.875rem;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(to bottom,var(--primary),var(--primary-deep));}
+.card-label{font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.18em;
+  color:var(--primary);margin-bottom:.875rem;display:flex;align-items:center;gap:6px;}
+.card-accent::before{background:linear-gradient(to bottom,var(--accent),#c07a10);}
+.card-label-accent{color:var(--accent);}
+
+/* ── INPUTS ── */
+.field{margin-bottom:.75rem;}
+.field:last-child{margin-bottom:0;}
+.field-label{font-size:.62rem;font-weight:700;color:var(--gray);text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:4px;display:block;}
+.field-label .req{color:var(--danger);font-size:.7rem;}
+.inp,.sel{width:100%;padding:11px 14px;background:var(--soft);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:600;
+  color:var(--dark);outline:none;transition:all .2s;appearance:none;-webkit-appearance:none;}
+.inp:focus,.sel:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(30,77,140,.08);}
+.inp.error,.sel.error{border-color:var(--danger);background:var(--danger-soft);}
+.inp[readonly]{opacity:.6;cursor:not-allowed;}
+.sel-wrap{position:relative;}
+.sel-wrap::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--primary);pointer-events:none;}
+.field-hint{font-size:.58rem;color:var(--gray);font-weight:500;margin-top:3px;}
+.field-err{font-size:.58rem;color:var(--danger);font-weight:600;margin-top:3px;display:none;}
+.field-err.show{display:block;}
+
+/* ── READONLY PAIR ── */
+.info-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* ── RADIO / CHECKBOX GROUPS ── */
+.radio-group,.check-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.radio-chip,.check-chip{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;
+  cursor:pointer;font-size:.72rem;font-weight:700;transition:all .18s;border:1.5px solid var(--border);
+  background:var(--soft);color:var(--dark);user-select:none;}
+.radio-chip:active,.check-chip:active{transform:scale(.94);}
+.radio-chip input,.check-chip input{display:none;}
+.radio-chip.on,.check-chip.on{background:var(--primary);border-color:var(--primary);color:white;
+  box-shadow:0 2px 8px rgba(30,77,140,.25);}
+
+/* ── NPS SCALE ── */
+.nps-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
+.nps-btn{width:40px;height:40px;border-radius:var(--radius-xs);border:1.5px solid var(--border);
+  background:var(--soft);font-family:'DM Mono',monospace;font-size:.85rem;font-weight:700;
+  color:var(--dark);cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;}
+.nps-btn.on{background:var(--primary);border-color:var(--primary);color:white;box-shadow:0 2px 8px rgba(30,77,140,.25);}
+
+/* ── SLIDER ── */
+.slider-row{display:flex;align-items:center;gap:10px;margin-top:4px;}
+.range-inp{flex:1;accent-color:var(--primary);}
+.slider-val{font-family:'DM Mono',monospace;font-size:.88rem;font-weight:700;color:var(--primary);
+  min-width:38px;text-align:right;}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--soft);
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;}
+.toggle-label{font-size:.85rem;font-weight:700;color:var(--dark);}
+.toggle-sub{font-size:.58rem;color:var(--gray);font-weight:500;}
+.switch{position:relative;display:inline-block;width:46px;height:25px;flex-shrink:0;}
+.switch input{opacity:0;width:0;height:0;}
+.sw-slider{position:absolute;cursor:pointer;inset:0;background:rgba(0,0,0,.12);border-radius:34px;transition:.3s;}
+.sw-slider:before{content:'';position:absolute;height:19px;width:19px;left:3px;bottom:3px;background:white;
+  border-radius:50%;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+input:checked+.sw-slider{background:var(--primary);}
+input:checked+.sw-slider:before{transform:translateX(21px);}
+
+/* ── SALES TABLE ── */
+.sales-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.sales-table th{background:var(--soft);color:var(--gray);font-weight:700;font-size:.58rem;
+  text-transform:uppercase;letter-spacing:.1em;padding:8px 8px;text-align:left;border-bottom:1px solid var(--border);}
+.sales-table td{padding:6px 6px;border-bottom:1px dashed var(--border);vertical-align:middle;}
+.sales-table tr:last-child td{border-bottom:none;}
+.sales-table .sel,.sales-table .inp{padding:7px 8px;font-size:.8rem;}
+.sales-table .subtotal{font-family:'DM Mono',monospace;font-weight:700;color:var(--primary);font-size:.82rem;}
+.btn-del-row{width:26px;height:26px;border:none;background:var(--danger-soft);color:var(--danger);
+  border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.btn-del-row:hover{background:var(--danger);color:white;}
+.btn-add-row{display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--soft);
+  border:1.5px dashed var(--border);border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;
+  font-size:.78rem;font-weight:700;color:var(--primary);cursor:pointer;width:100%;margin-top:8px;
+  transition:all .2s;justify-content:center;}
+.btn-add-row:hover{background:var(--soft2);border-color:var(--primary);}
+.sales-total-row{display:flex;justify-content:flex-end;align-items:center;gap:10px;
+  padding:8px 4px 0;font-size:.8rem;}
+.sales-total-lbl{font-weight:700;color:var(--gray);text-transform:uppercase;font-size:.62rem;letter-spacing:.1em;}
+.sales-total-val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:900;color:var(--primary);}
+
+/* ── PHOTO / LOCATION ── */
+.media-box{background:var(--soft);border:1.5px dashed var(--border);border-radius:var(--radius-sm);
+  padding:16px;text-align:center;margin-bottom:8px;transition:all .2s;}
+.media-box.captured{background:var(--success-soft);border-color:var(--success-border);border-style:solid;}
+.media-icon{font-size:1.8rem;margin-bottom:6px;}
+.media-title{font-size:.8rem;font-weight:700;color:var(--dark);margin-bottom:4px;}
+.media-sub{font-size:.62rem;color:var(--gray);font-weight:500;}
+.media-preview{width:100%;max-height:160px;object-fit:cover;border-radius:8px;margin-top:8px;display:none;}
+.media-preview.show{display:block;}
+.btn-capture{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:9px 18px;
+  background:var(--primary);color:white;border:none;border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-capture:hover{background:var(--primary-deep);}
+.btn-capture:disabled{opacity:.5;cursor:not-allowed;}
+.loc-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(30,77,140,.06);
+  border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:.65rem;font-weight:600;color:var(--primary);margin-top:6px;}
+.loc-chip.ok{background:var(--success-soft);border-color:var(--success-border);color:var(--success);}
+.loc-chip.err{background:var(--danger-soft);border-color:rgba(192,57,43,.2);color:var(--danger);}
+
+/* ── SUMMARY BAR ── */
+.summary-bar{background:var(--soft);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:10px 14px;margin-bottom:.875rem;display:flex;gap:12px;flex-wrap:wrap;}
+.summary-item{text-align:center;flex:1;min-width:60px;}
+.summary-val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--primary);line-height:1;}
+.summary-lbl{font-size:.52rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gray);margin-top:2px;}
+.summary-sep{width:1px;background:var(--border);align-self:stretch;}
+
+/* ── NAV BUTTONS ── */
+.nav-row{display:flex;gap:8px;margin-top:.5rem;}
+.btn-next{flex:2;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:white;
+  border:none;border-radius:var(--radius-sm);padding:14px;font-family:'Outfit',sans-serif;font-size:.92rem;
+  font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 6px 20px rgba(13,43,92,.25);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(13,43,92,.3);}
+.btn-next:active{transform:translateY(0);}
+.btn-next:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-back{flex:1;background:white;border:1.5px solid var(--border);color:var(--gray);
+  border-radius:var(--radius-sm);padding:14px;font-family:'Outfit',sans-serif;font-size:.85rem;
+  font-weight:700;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;transition:all .2s;}
+.btn-back:hover{background:var(--soft);color:var(--dark);}
+.btn-submit{flex:2;background:linear-gradient(135deg,var(--success),#0e6b38);color:white;
+  border:none;border-radius:var(--radius-sm);padding:14px;font-family:'Outfit',sans-serif;font-size:.92rem;
+  font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 6px 20px rgba(28,140,74,.25);transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-submit:hover{transform:translateY(-1px);}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(13,27,56,.88);backdrop-filter:blur(14px);
+  display:none;align-items:center;justify-content:center;padding:1rem;z-index:100;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:white;border-radius:22px;padding:1.5rem;width:100%;max-width:420px;
+  border-top:4px solid var(--primary);box-shadow:0 24px 80px rgba(0,0,0,.4);animation:slideUp .3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:1.1rem;font-weight:900;color:var(--dark);margin-bottom:2px;display:flex;align-items:center;gap:8px;}
+.modal-sub{font-size:.62rem;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;}
+.preview-box{background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:12px;
+  font-family:'DM Mono',monospace;font-size:.65rem;line-height:1.75;color:var(--dark);
+  max-height:240px;overflow-y:auto;margin-bottom:1rem;white-space:pre-wrap;}
+.btn-copy{width:100%;background:linear-gradient(135deg,#25d366,#128c7e);color:white;border:none;
+  border-radius:12px;padding:13px;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 18px rgba(37,211,102,.3);margin-bottom:8px;}
+.btn-close{width:100%;background:transparent;border:1.5px solid var(--border);color:var(--gray);
+  border-radius:10px;font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:700;
+  cursor:pointer;padding:10px;text-transform:uppercase;letter-spacing:.1em;transition:all .2s;}
+.btn-close:hover{background:var(--soft);}
+
+/* ── MISC ── */
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;
+  border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.divider{display:flex;align-items:center;gap:8px;margin:.875rem 0 .75rem;font-size:.58rem;
+  font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:var(--gray);}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.ta{width:100%;padding:11px 14px;background:var(--soft);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;
+  color:var(--dark);outline:none;resize:vertical;min-height:70px;transition:all .2s;}
+.ta:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(30,77,140,.08);}
+.notice{background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:var(--radius-xs);
+  padding:9px 12px;font-size:.7rem;color:#7A5000;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:12px;}
+
+.pdv-search-box{position:relative;display:none;}
+.pdv-search-box.visible{display:block;}
+.pdv-si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+.pdv-search{width:100%;padding:9px 14px 9px 34px;background:white;border:1.5px solid var(--primary);
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0;border-bottom:1px dashed var(--border);
+  font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;color:var(--dark);outline:none;}
+.pdv-search-box.visible+.sel-wrap .sel{border-radius:0 0 var(--radius-sm) var(--radius-sm);border-top:none;}
+.pdv-count{font-size:.58rem;color:var(--gray);font-weight:600;margin-top:3px;text-align:right;}
+
+/* ── PHOTO CAPTURE HIDDEN INPUTS ── */
+#camera-input{display:none;}
+@media(max-width:380px){
+  .header{padding:1.5rem 1rem 1rem;}
+  .main{padding:.75rem;}
+  .nps-btn{width:34px;height:34px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="white" stroke-width="1.8" fill="rgba(255,255,255,0.15)" stroke-linejoin="round"/>
+          <path d="M9 22V12h6v10" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>Gestión de Campo</h1>
+        <p>Field Sales Capture Tool</p>
+      </div>
+    </div>
+    <div class="header-sub">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.8)" stroke-width="2"/><path d="M12 6v6l4 2" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-linecap="round"/></svg>
+      Captura estructurada · Validación en tiempo real · Exportación WhatsApp
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-steps" id="progress-steps"></div>
+  <div class="progress-info" id="progress-info">Paso 1 de 6</div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main-content">
+
+  <!-- STEP 1: CAMPAIGN & USER -->
+  <div class="step-panel active" id="step-1">
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M3 3h18v4H3zM3 10h18v4H3zM3 17h18v4H3z" stroke="var(--primary)" stroke-width="2"/></svg>
+        Selección de Campaña
+      </div>
+      <div class="field">
+        <label class="field-label">Campaña <span class="req">*</span></label>
+        <div class="sel-wrap">
+          <select class="sel" id="s-campana" onchange="onCampana()" required>
+            <option value="">Cargando campañas...</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="card-user" style="display:none;">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--primary)" stroke-width="2"/></svg>
+        Selección de Usuario
+      </div>
+      <div class="field">
+        <label class="field-label">Usuario <span class="req">*</span></label>
+        <div class="sel-wrap">
+          <select class="sel" id="s-usuario" onchange="onUsuario()" required>
+            <option value="">Selecciona usuario</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-pair">
+        <div class="field">
+          <label class="field-label">Cédula</label>
+          <input class="inp" id="s-cedula" readonly placeholder="—">
+        </div>
+        <div class="field">
+          <label class="field-label">Contacto</label>
+          <input class="inp" id="s-contacto" readonly placeholder="—">
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-1" onclick="goStep(2)" disabled>
+        Siguiente <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: PDV -->
+  <div class="step-panel" id="step-2">
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>
+        Punto de Venta
+      </div>
+      <div class="field">
+        <label class="field-label">Buscar y seleccionar PDV <span class="req">*</span></label>
+        <div class="pdv-search-box visible" id="pdv-sb">
+          <span class="pdv-si">🔍</span>
+          <input type="text" class="pdv-search" id="pdv-ss" placeholder="Escribe para filtrar..." oninput="filterPDV()">
+        </div>
+        <div class="sel-wrap">
+          <select class="sel" id="s-pdv" onchange="checkStep2()" required>
+            <option value="">Cargando PDVs...</option>
+          </select>
+        </div>
+        <div class="pdv-count" id="pdv-count"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(1)">← Atrás</button>
+      <button class="btn-next" id="btn-2" onclick="goStep(3)" disabled>
+        Siguiente <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3: LOCATION & PHOTO -->
+  <div class="step-panel" id="step-3">
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="3" stroke="var(--primary)" stroke-width="2"/><path d="M12 2a8 8 0 018 8c0 5.25-8 13-8 13S4 15.25 4 10a8 8 0 018-8z" stroke="var(--primary)" stroke-width="2"/></svg>
+        Geolocalización
+      </div>
+      <div class="notice">⚠️ La ubicación y foto de entrada son obligatorias para continuar.</div>
+      <div id="loc-status"><span class="loc-chip">📍 Solicitando ubicación...</span></div>
+      <button class="btn-capture" id="btn-loc" onclick="requestLocation()" style="margin-top:8px;">
+        📍 Capturar Ubicación
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="15" rx="2" stroke="var(--primary)" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="var(--primary)" stroke-width="2"/><path d="M9 5l1-2h4l1 2" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>
+        Foto de Entrada
+      </div>
+      <div class="media-box" id="photo-box">
+        <div class="media-icon">📸</div>
+        <div class="media-title">Foto de Entrada al PDV</div>
+        <div class="media-sub">Usa la cámara frontal para confirmar tu presencia</div>
+        <button class="btn-capture" id="btn-photo" onclick="capturePhoto()">📸 Tomar Foto</button>
+        <img class="media-preview" id="photo-preview" alt="Foto entrada">
+      </div>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" onchange="handlePhotoFile(event)">
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(2)">← Atrás</button>
+      <button class="btn-next" id="btn-3" onclick="goStep(4)" disabled>
+        Siguiente <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 4: SALES ENTRY -->
+  <div class="step-panel" id="step-4">
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/><path d="M3 6h18M16 10a4 4 0 01-8 0" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/></svg>
+        Registro de Ventas
+      </div>
+      <div class="summary-bar">
+        <div class="summary-item"><div class="summary-val" id="sum-items">0</div><div class="summary-lbl">Líneas</div></div>
+        <div class="summary-sep"></div>
+        <div class="summary-item"><div class="summary-val" id="sum-units">0</div><div class="summary-lbl">Unidades</div></div>
+        <div class="summary-sep"></div>
+        <div class="summary-item"><div class="summary-val" id="sum-total">$0</div><div class="summary-lbl">Total Venta</div></div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="sales-table">
+          <thead>
+            <tr>
+              <th style="min-width:140px;">Producto</th>
+              <th style="min-width:70px;">Cant.</th>
+              <th style="min-width:90px;">P. Unitario</th>
+              <th style="min-width:80px;">Subtotal</th>
+              <th style="width:30px;"></th>
+            </tr>
+          </thead>
+          <tbody id="sales-tbody"></tbody>
+        </table>
+      </div>
+      <button class="btn-add-row" onclick="addSalesRow()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        Agregar Producto
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(3)">← Atrás</button>
+      <button class="btn-next" id="btn-4" onclick="goStep(5)">
+        Siguiente <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 5: CONSUMER VOICE SURVEY -->
+  <div class="step-panel" id="step-5">
+
+    <!-- FASE 1 -->
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round"/></svg>
+        Fase 1 — Datos Maestros
+      </div>
+      <div class="field">
+        <label class="field-label">Razón Social <span class="req">*</span></label>
+        <input class="inp" id="vc-razon" placeholder="Ej: Tienda El Progreso" required>
+      </div>
+      <div class="field">
+        <label class="field-label">NIT / Cédula <span class="req">*</span></label>
+        <input class="inp" id="vc-nit" type="text" inputmode="numeric" placeholder="Solo números" oninput="validateNIT(this)">
+        <span class="field-err" id="err-nit">Solo se permiten números</span>
+      </div>
+      <div class="field">
+        <label class="field-label">Representante Legal</label>
+        <input class="inp" id="vc-rep" placeholder="Nombre completo">
+      </div>
+      <div class="field">
+        <label class="field-label">Ubicación Geográfica</label>
+        <div class="sel-wrap">
+          <select class="sel" id="vc-ubigeo">
+            <option value="">Selecciona zona</option>
+            <option>Norte</option><option>Sur</option><option>Centro</option>
+            <option>Oriente</option><option>Occidente</option><option>Periferia</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Localidad / Municipio</label>
+        <div class="sel-wrap">
+          <select class="sel" id="vc-localidad">
+            <option value="">Selecciona localidad</option>
+            <option>Usaquén</option><option>Chapinero</option><option>Santa Fe</option>
+            <option>San Cristóbal</option><option>Usme</option><option>Tunjuelito</option>
+            <option>Bosa</option><option>Kennedy</option><option>Fontibón</option>
+            <option>Engativá</option><option>Suba</option><option>Barrios Unidos</option>
+            <option>Teusaquillo</option><option>Los Mártires</option><option>Antonio Nariño</option>
+            <option>Puente Aranda</option><option>La Candelaria</option><option>Rafael Uribe Uribe</option>
+            <option>Ciudad Bolívar</option><option>Sumapaz</option><option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Barrio</label>
+        <input class="inp" id="vc-barrio" placeholder="Nombre del barrio">
+      </div>
+      <div class="field">
+        <label class="field-label">Dirección de Entrega</label>
+        <input class="inp" id="vc-dir" placeholder="Calle / Carrera / Número">
+      </div>
+      <div class="field">
+        <label class="field-label">Contacto Principal <span class="req">*</span></label>
+        <input class="inp" id="vc-cp" type="tel" inputmode="numeric" maxlength="10" placeholder="10 dígitos" oninput="validatePhone(this, 'err-cp')">
+        <span class="field-err" id="err-cp">Debe tener exactamente 10 dígitos</span>
+      </div>
+      <div class="field">
+        <label class="field-label">Correo Electrónico</label>
+        <input class="inp" id="vc-email" type="email" placeholder="correo@ejemplo.com" oninput="validateEmail(this, 'err-email')">
+        <span class="field-err" id="err-email">Formato de correo inválido</span>
+      </div>
+    </div>
+
+    <!-- FASE 2 -->
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="7" r="4" stroke="var(--primary)" stroke-width="2"/><path d="M20 8v6M23 11h-6" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/></svg>
+        Fase 2 — Comportamiento de Compra
+      </div>
+      <div class="field">
+        <label class="field-label">Categoría del Establecimiento</label>
+        <div class="radio-group" id="rg-cat-est">
+          <label class="radio-chip" onclick="toggleRadio('rg-cat-est',this,'Tienda')"><input type="radio" name="cat-est">🏪 Tienda</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-cat-est',this,'Minimercado')"><input type="radio" name="cat-est">🛒 Minimercado</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-cat-est',this,'Droguería')"><input type="radio" name="cat-est">💊 Droguería</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-cat-est',this,'Cafetería')"><input type="radio" name="cat-est">☕ Cafetería</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-cat-est',this,'Otro')"><input type="radio" name="cat-est">📦 Otro</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Tipo de Cliente</label>
+        <div class="sel-wrap">
+          <select class="sel" id="vc-tipo-cliente">
+            <option value="">Selecciona</option>
+            <option>Minorista</option><option>Mayorista</option><option>Institucional</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Frecuencia de Compra</label>
+        <div class="sel-wrap">
+          <select class="sel" id="vc-frecuencia">
+            <option value="">Selecciona</option>
+            <option>Diario</option><option>Semanal</option><option>Quincenal</option><option>Bajo Pedido</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Método de Pago</label>
+        <div class="sel-wrap">
+          <select class="sel" id="vc-metodo-pago">
+            <option value="">Selecciona</option>
+            <option>Efectivo</option><option>Transferencia</option><option>Crédito</option><option>Cheque</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Ticket Promedio</label>
+        <div class="radio-group" id="rg-ticket">
+          <label class="radio-chip" onclick="toggleRadio('rg-ticket',this,'<1M')"><input type="radio" name="ticket">&lt;1M</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-ticket',this,'1M-5M')"><input type="radio" name="ticket">1M–5M</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-ticket',this,'5M-10M')"><input type="radio" name="ticket">5M–10M</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-ticket',this,'>10M')"><input type="radio" name="ticket">&gt;10M</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Día Preferido de Entrega</label>
+        <div class="check-group" id="cg-dias">
+          <label class="check-chip" onclick="toggleCheck(this,'Lunes')"><input type="checkbox">Lunes</label>
+          <label class="check-chip" onclick="toggleCheck(this,'Martes')"><input type="checkbox">Martes</label>
+          <label class="check-chip" onclick="toggleCheck(this,'Miércoles')"><input type="checkbox">Miércoles</label>
+          <label class="check-chip" onclick="toggleCheck(this,'Jueves')"><input type="checkbox">Jueves</label>
+          <label class="check-chip" onclick="toggleCheck(this,'Viernes')"><input type="checkbox">Viernes</label>
+          <label class="check-chip" onclick="toggleCheck(this,'Sábado')"><input type="checkbox">Sábado</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 3 -->
+    <div class="card">
+      <div class="card-label card-label-accent">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
+        Fase 3 — Voz del Consumidor
+      </div>
+
+      <div class="field">
+        <label class="field-label">Satisfacción (NPS 1–5)</label>
+        <div class="nps-wrap" id="nps-wrap">
+          <button type="button" class="nps-btn" onclick="setNPS(this,1)">1</button>
+          <button type="button" class="nps-btn" onclick="setNPS(this,2)">2</button>
+          <button type="button" class="nps-btn" onclick="setNPS(this,3)">3</button>
+          <button type="button" class="nps-btn" onclick="setNPS(this,4)">4</button>
+          <button type="button" class="nps-btn" onclick="setNPS(this,5)">5</button>
+        </div>
+        <input type="hidden" id="vc-nps">
+      </div>
+      <div class="field">
+        <label class="field-label">Factor Determinante de Compra</label>
+        <div class="radio-group" id="rg-factor">
+          <label class="radio-chip" onclick="toggleRadio('rg-factor',this,'Precio')"><input type="radio" name="factor">💰 Precio</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-factor',this,'Calidad')"><input type="radio" name="factor">⭐ Calidad</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-factor',this,'Tiempo Entrega')"><input type="radio" name="factor">⏱ Tiempo Entrega</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-factor',this,'Crédito')"><input type="radio" name="factor">💳 Crédito</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-factor',this,'Variedad')"><input type="radio" name="factor">🎯 Variedad</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Calificación del Vendedor</label>
+        <div class="radio-group" id="rg-vendedor">
+          <label class="radio-chip" onclick="toggleRadio('rg-vendedor',this,'Excelente')"><input type="radio" name="vendedor">😍 Excelente</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-vendedor',this,'Bueno')"><input type="radio" name="vendedor">👍 Bueno</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-vendedor',this,'Regular')"><input type="radio" name="vendedor">😐 Regular</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-vendedor',this,'Deficiente')"><input type="radio" name="vendedor">👎 Deficiente</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Producto Faltante (si aplica)</label>
+        <input class="inp" id="vc-faltante" placeholder="¿Qué producto busca y no encuentra?">
+      </div>
+      <div class="field">
+        <label class="field-label">Fortaleza vs Competencia</label>
+        <div class="radio-group" id="rg-fortaleza">
+          <label class="radio-chip" onclick="toggleRadio('rg-fortaleza',this,'Atención')"><input type="radio" name="fortaleza">🤝 Atención</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-fortaleza',this,'Logística')"><input type="radio" name="fortaleza">🚚 Logística</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-fortaleza',this,'Precio')"><input type="radio" name="fortaleza">💰 Precio</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-fortaleza',this,'Innovación')"><input type="radio" name="fortaleza">💡 Innovación</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">¿Ha tenido inconvenientes en pedidos?</label>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Inconvenientes en pedidos</div>
+            <div class="toggle-sub">Activa si hubo problemas recientes</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="vc-inconvenientes" onchange="toggleInconvenientes()"><span class="sw-slider"></span></label>
+        </div>
+        <div style="display:none;margin-top:8px;" id="inconv-detail">
+          <textarea class="ta" id="vc-inconv-detalle" placeholder="Describe el inconveniente..."></textarea>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Participación de Marca en Vitrina (0–100%)</label>
+        <div class="slider-row">
+          <input type="range" class="range-inp" id="vc-vitrina" min="0" max="100" value="50"
+            oninput="document.getElementById('vitrina-val').textContent=this.value+'%'">
+          <span class="slider-val" id="vitrina-val">50%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Proveedor Principal</label>
+        <input class="inp" id="vc-proveedor" placeholder="Nombre del proveedor principal">
+      </div>
+      <div class="field">
+        <label class="field-label">¿Hay espacio para material publicitario?</label>
+        <div class="radio-group" id="rg-espacio">
+          <label class="radio-chip" onclick="toggleRadio('rg-espacio',this,'Sí')"><input type="radio" name="espacio">✅ Sí</label>
+          <label class="radio-chip" onclick="toggleRadio('rg-espacio',this,'No')"><input type="radio" name="espacio">❌ No</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="check-chip" id="chip-promo" onclick="toggleCheck(this,'Acepta tratamiento de datos y participación en promociones')">
+          <input type="checkbox">📋 Acepta tratamiento de datos y participación en promociones
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(4)">← Atrás</button>
+      <button class="btn-next" id="btn-5" onclick="goStep(6)">
+        Revisar Envío <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 6: REVIEW & SUBMIT -->
+  <div class="step-panel" id="step-6">
+    <div class="card">
+      <div class="card-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/><path d="M22 4L12 14.01l-3-3" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Resumen de Envío
+      </div>
+      <div id="review-content" style="font-size:.8rem;line-height:1.8;color:var(--dark);"></div>
+    </div>
+    <div class="card card-accent">
+      <div class="card-label card-label-accent">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>
+        Preview WhatsApp
+      </div>
+      <div class="preview-box" id="wa-preview" style="font-size:.62rem;"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goStep(5)">← Atrás</button>
+      <button class="btn-submit" id="btn-submit" onclick="handleSubmit()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22l-4-9-9-4 20-7z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
+        Enviar Todo
+      </button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL SUCCESS -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="var(--success)" stroke-width="2" stroke-linecap="round"/><path d="M22 4L12 14.01l-3-3" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ¡Datos enviados!
+    </div>
+    <div class="modal-sub">Registro completado · Código de visita generado</div>
+    <div class="preview-box" id="modal-preview"></div>
+    <button class="btn-copy" onclick="copyReport()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>
+      Copiar para WhatsApp
+    </button>
+    <button class="btn-close" onclick="closeModal()">Cerrar y Nueva Visita</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════ -->
+<script>
+/* ── CONFIG ──────────────────────────────────────────────── */
+// ⚠️ Reemplaza con tu URL de Web App de Google Apps Script
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjBYD1ChS9Naayn__ih-1nhYsxUQGhvi90zIlGwoPoP_s4vX1SyVnlLJjz-cRZxeQJ/exec';
+
+/* ── STATE ───────────────────────────────────────────────── */
+const STATE = {
+  currentStep : 1,
+  totalSteps  : 6,
+  campana     : '',
+  usuario     : '',
+  cedula      : '',
+  contacto    : '',
+  pdv         : '',
+  lat         : null,
+  lng         : null,
+  photoB64    : '',
+  photoURL    : '',
+  salesRows   : [],
+  // Voz consumidor
+  vc          : {},
+  // App data
+  users       : [],
+  pdvsFull    : [],
+  skus        : [],
+  validationCode : '',
+};
+
+const STEPS_META = [
+  { label: 'Campaña' },
+  { label: 'PDV' },
+  { label: 'Ubicación' },
+  { label: 'Ventas' },
+  { label: 'Voz' },
+  { label: 'Envío' },
+];
+
+/* ── INIT ────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', function() {
+  renderProgress();
+  loadAppData();
+});
+
+/* ── PROGRESS ────────────────────────────────────────────── */
+function renderProgress() {
+  const wrap = document.getElementById('progress-steps');
+  let html = '';
+  for (let i = 1; i <= STATE.totalSteps; i++) {
+    const s = i < STATE.currentStep ? 'done' : (i === STATE.currentStep ? 'active' : '');
+    html += `<div class="step-node" onclick="tryGoStep(${i})">
+      <div class="step-circle ${s}">${i < STATE.currentStep ? '✓' : i}</div>
+      <div class="step-label ${s}">${STEPS_META[i-1].label}</div>
+    </div>`;
+    if (i < STATE.totalSteps) {
+      html += `<div class="step-line ${i < STATE.currentStep ? 'done' : ''}"></div>`;
+    }
+  }
+  wrap.innerHTML = html;
+  document.getElementById('progress-info').textContent = `Paso ${STATE.currentStep} de ${STATE.totalSteps}`;
+}
+
+function tryGoStep(n) {
+  if (n < STATE.currentStep) goStep(n);
+}
+
+function goStep(n) {
+  document.getElementById(`step-${STATE.currentStep}`).classList.remove('active');
+  STATE.currentStep = n;
+  document.getElementById(`step-${n}`).classList.add('active');
+  renderProgress();
+  if (n === 6) buildReview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── LOAD DATA FROM APPS SCRIPT ──────────────────────────── */
+async function loadAppData() {
+  try {
+    const url = APPS_SCRIPT_URL + '?action=getData';
+    const res = await fetch(url);
+    const data = await res.json();
+    STATE.users    = data.users    || [];
+    STATE.pdvsFull = data.pdvs     || [];
+    STATE.skus     = data.skus     || [];
+    populateCampanas();
+    populatePDVs(STATE.pdvsFull);
+  } catch(err) {
+    console.warn('loadAppData error:', err);
+    // Fallback — empty selects with message
+    const cs = document.getElementById('s-campana');
+    cs.innerHTML = '<option value="">Sin conexión con la hoja</option>';
+  }
+}
+
+function populateCampanas() {
+  const campanas = [...new Set(STATE.users.map(u => u.campana).filter(Boolean))].sort();
+  const sel = document.getElementById('s-campana');
+  sel.innerHTML = '<option value="">Selecciona campaña</option>';
+  campanas.forEach(c => sel.innerHTML += `<option value="${c}">${c}</option>`);
+}
+
+function onCampana() {
+  const c = document.getElementById('s-campana').value;
+  STATE.campana = c;
+  const card = document.getElementById('card-user');
+  if (!c) { card.style.display = 'none'; document.getElementById('btn-1').disabled = true; return; }
+  card.style.display = '';
+  const filtered = STATE.users.filter(u => u.campana === c);
+  const sel = document.getElementById('s-usuario');
+  sel.innerHTML = '<option value="">Selecciona usuario</option>';
+  filtered.forEach(u => sel.innerHTML += `<option value="${u.usuario}">${u.usuario}</option>`);
+  document.getElementById('s-cedula').value   = '';
+  document.getElementById('s-contacto').value = '';
+  document.getElementById('btn-1').disabled = true;
+}
+
+function onUsuario() {
+  const uname = document.getElementById('s-usuario').value;
+  const user  = STATE.users.find(u => u.usuario === uname && u.campana === STATE.campana);
+  if (user) {
+    STATE.usuario  = user.usuario;
+    STATE.cedula   = user.cedula;
+    STATE.contacto = user.contacto;
+    document.getElementById('s-cedula').value   = user.cedula;
+    document.getElementById('s-contacto').value = user.contacto;
+    document.getElementById('btn-1').disabled = false;
+  } else {
+    document.getElementById('btn-1').disabled = true;
+  }
+}
+
+/* ── PDV ─────────────────────────────────────────────────── */
+function populatePDVs(list) {
+  const sel = document.getElementById('s-pdv');
+  sel.innerHTML = '<option value="">Selecciona PDV</option>';
+  list.forEach(p => sel.innerHTML += `<option value="${p}">${p}</option>`);
+  document.getElementById('pdv-count').textContent = list.length + ' punto' + (list.length !== 1 ? 's' : '') + ' disponible' + (list.length !== 1 ? 's' : '');
+  checkStep2();
+}
+
+function filterPDV() {
+  const q = document.getElementById('pdv-ss').value.toLowerCase().trim();
+  const filtered = q ? STATE.pdvsFull.filter(p => p.toLowerCase().includes(q)) : STATE.pdvsFull;
+  populatePDVs(filtered);
+}
+
+function checkStep2() {
+  const v = document.getElementById('s-pdv').value;
+  STATE.pdv = v;
+  document.getElementById('btn-2').disabled = !v;
+}
+
+/* ── LOCATION ────────────────────────────────────────────── */
+function requestLocation() {
+  const el = document.getElementById('loc-status');
+  el.innerHTML = '<span class="loc-chip">📍 Obteniendo ubicación...</span>';
+  if (!navigator.geolocation) {
+    el.innerHTML = '<span class="loc-chip err">📍 Geolocalización no disponible</span>';
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      STATE.lat = pos.coords.latitude;
+      STATE.lng = pos.coords.longitude;
+      el.innerHTML = `<span class="loc-chip ok">📍 Ubicación capturada ✓ (${STATE.lat.toFixed(4)}, ${STATE.lng.toFixed(4)})</span>`;
+      checkStep3();
+    },
+    err => {
+      el.innerHTML = '<span class="loc-chip err">📍 Permiso denegado — activa la ubicación</span>';
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function capturePhoto() {
+  document.getElementById('camera-input').click();
+}
+
+function handlePhotoFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    STATE.photoB64 = ev.target.result;
+    const prev = document.getElementById('photo-preview');
+    prev.src = ev.target.result;
+    prev.classList.add('show');
+    document.getElementById('photo-box').classList.add('captured');
+    document.getElementById('photo-box').querySelector('.media-title').textContent = '✅ Foto capturada';
+    checkStep3();
+  };
+  reader.readAsDataURL(file);
+}
+
+function checkStep3() {
+  const ok = STATE.lat !== null && STATE.photoB64 !== '';
+  document.getElementById('btn-3').disabled = !ok;
+}
+
+/* ── SALES TABLE ─────────────────────────────────────────── */
+let salesRowId = 0;
+
+function addSalesRow() {
+  salesRowId++;
+  const id = salesRowId;
+  const tbody = document.getElementById('sales-tbody');
+  const skuOpts = STATE.skus.map(s => `<option value="${s}">${s}</option>`).join('');
+  const tr = document.createElement('tr');
+  tr.id = `row-${id}`;
+  tr.innerHTML = `
+    <td>
+      <div class="sel-wrap" style="min-width:130px;">
+        <select class="sel" id="s-prod-${id}" onchange="calcRow(${id})" style="font-size:.78rem;padding:7px 28px 7px 8px;">
+          <option value="">Selecciona</option>
+          ${skuOpts}
+        </select>
+      </div>
+    </td>
+    <td><input class="inp" id="qty-${id}" type="number" inputmode="numeric" min="1" value="1"
+      oninput="this.value=Math.max(1,parseInt(this.value)||1);calcRow(${id})" style="max-width:60px;text-align:center;font-family:'DM Mono',monospace;"></td>
+    <td><input class="inp" id="price-${id}" type="number" inputmode="numeric" min="0" value="0"
+      oninput="this.value=Math.max(0,parseInt(this.value)||0);calcRow(${id})" style="max-width:80px;font-family:'DM Mono',monospace;"></td>
+    <td><span class="subtotal" id="sub-${id}">$0</span></td>
+    <td><button type="button" class="btn-del-row" onclick="deleteSalesRow(${id})">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  calcSalesTotals();
+}
+
+function deleteSalesRow(id) {
+  const row = document.getElementById(`row-${id}`);
+  if (row) row.remove();
+  calcSalesTotals();
+}
+
+function calcRow(id) {
+  const qty   = parseInt(document.getElementById(`qty-${id}`)?.value) || 0;
+  const price = parseInt(document.getElementById(`price-${id}`)?.value) || 0;
+  const sub   = qty * price;
+  const el    = document.getElementById(`sub-${id}`);
+  if (el) el.textContent = '$' + sub.toLocaleString('es-CO');
+  calcSalesTotals();
+}
+
+function calcSalesTotals() {
+  const rows = document.getElementById('sales-tbody').querySelectorAll('tr');
+  let items = 0, units = 0, total = 0;
+  rows.forEach(row => {
+    const id = row.id.replace('row-','');
+    const qty   = parseInt(document.getElementById(`qty-${id}`)?.value) || 0;
+    const price = parseInt(document.getElementById(`price-${id}`)?.value) || 0;
+    items++;
+    units += qty;
+    total += qty * price;
+  });
+  document.getElementById('sum-items').textContent = items;
+  document.getElementById('sum-units').textContent = units;
+  document.getElementById('sum-total').textContent = '$' + total.toLocaleString('es-CO');
+}
+
+function getSalesData() {
+  const rows = document.getElementById('sales-tbody').querySelectorAll('tr');
+  const data = [];
+  rows.forEach(row => {
+    const id = row.id.replace('row-','');
+    const prod  = document.getElementById(`s-prod-${id}`)?.value || '';
+    const qty   = parseInt(document.getElementById(`qty-${id}`)?.value) || 0;
+    const price = parseInt(document.getElementById(`price-${id}`)?.value) || 0;
+    if (prod) data.push({ producto: prod, cantidad: qty, precio: price, subtotal: qty * price });
+  });
+  return data;
+}
+
+/* ── FORM CONTROLS ───────────────────────────────────────── */
+function toggleRadio(groupId, labelEl, value) {
+  document.querySelectorAll(`#${groupId} .radio-chip`).forEach(l => l.classList.remove('on'));
+  labelEl.classList.add('on');
+}
+
+function toggleCheck(labelEl, value) {
+  labelEl.classList.toggle('on');
+}
+
+function setNPS(btn, val) {
+  document.querySelectorAll('#nps-wrap .nps-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('vc-nps').value = val;
+}
+
+function toggleInconvenientes() {
+  const on = document.getElementById('vc-inconvenientes').checked;
+  document.getElementById('inconv-detail').style.display = on ? '' : 'none';
+}
+
+/* ── VALIDATION ──────────────────────────────────────────── */
+function validateNIT(inp) {
+  const ok = /^\d*$/.test(inp.value);
+  inp.classList.toggle('error', !ok && inp.value !== '');
+  document.getElementById('err-nit').classList.toggle('show', !ok && inp.value !== '');
+}
+
+function validatePhone(inp, errId) {
+  const v = inp.value.replace(/\D/g,'');
+  inp.value = v;
+  const ok = v.length === 0 || v.length === 10;
+  inp.classList.toggle('error', !ok);
+  document.getElementById(errId).classList.toggle('show', !ok);
+}
+
+function validateEmail(inp, errId) {
+  const ok = inp.value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value);
+  inp.classList.toggle('error', !ok);
+  document.getElementById(errId).classList.toggle('show', !ok);
+}
+
+/* ── COLLECT VC DATA ─────────────────────────────────────── */
+function collectVC() {
+  const getRadioVal = (groupId) => {
+    const el = document.querySelector(`#${groupId} .radio-chip.on`);
+    return el ? el.textContent.replace(/[^\w\sáéíóúÁÉÍÓÚñÑ\-<>]/g,'').trim() : '';
+  };
+  const getChecks = (groupId) => {
+    return Array.from(document.querySelectorAll(`#${groupId} .check-chip.on`))
+      .map(el => el.textContent.replace(/[^\w\sáéíóúÁÉÍÓÚñÑ]/g,'').trim()).join(', ');
+  };
+
+  return {
+    razon_social        : document.getElementById('vc-razon').value,
+    nit                 : document.getElementById('vc-nit').value,
+    rep_legal           : document.getElementById('vc-rep').value,
+    ubicacion_geo       : document.getElementById('vc-ubigeo').value,
+    localidad           : document.getElementById('vc-localidad').value,
+    barrio              : document.getElementById('vc-barrio').value,
+    dir_entrega         : document.getElementById('vc-dir').value,
+    contacto_principal  : document.getElementById('vc-cp').value,
+    correo              : document.getElementById('vc-email').value,
+    cat_establecimiento : getRadioVal('rg-cat-est'),
+    tipo_cliente        : document.getElementById('vc-tipo-cliente').value,
+    frecuencia_compra   : document.getElementById('vc-frecuencia').value,
+    metodo_pago         : document.getElementById('vc-metodo-pago').value,
+    ticket_promedio     : getRadioVal('rg-ticket'),
+    dias_entrega        : getChecks('cg-dias'),
+    satisfaccion        : document.getElementById('vc-nps').value || '—',
+    factor_determinante : getRadioVal('rg-factor'),
+    calificacion_vendedor: getRadioVal('rg-vendedor'),
+    producto_faltante   : document.getElementById('vc-faltante').value,
+    fortaleza_competencia: getRadioVal('rg-fortaleza'),
+    inconvenientes      : document.getElementById('vc-inconvenientes').checked ? 'Sí' : 'No',
+    detalle_inconvenientes: document.getElementById('vc-inconv-detalle').value,
+    participacion_vitrina: document.getElementById('vc-vitrina').value,
+    proveedor_principal : document.getElementById('vc-proveedor').value,
+    espacio_publicitario: getRadioVal('rg-espacio'),
+    aceptacion_promociones: document.getElementById('chip-promo').classList.contains('on') ? 'Sí' : 'No',
+  };
+}
+
+/* ── BUILD REVIEW ────────────────────────────────────────── */
+function buildReview() {
+  STATE.vc = collectVC();
+  const ventas = getSalesData();
+  const totalVenta = ventas.reduce((s, r) => s + r.subtotal, 0);
+
+  document.getElementById('review-content').innerHTML = `
+    <strong>📊 Campaña:</strong> ${STATE.campana}<br>
+    <strong>👤 Usuario:</strong> ${STATE.usuario} · CC ${STATE.cedula}<br>
+    <strong>🏪 PDV:</strong> ${STATE.pdv}<br>
+    <strong>📍 Ubicación:</strong> ${STATE.lat ? STATE.lat.toFixed(4)+', '+STATE.lng.toFixed(4) : '—'}<br>
+    <strong>📸 Foto:</strong> ${STATE.photoB64 ? '✅ Capturada' : '⚠️ Sin foto'}<br>
+    <strong>🛒 Ventas:</strong> ${ventas.length} líneas · $${totalVenta.toLocaleString('es-CO')}<br>
+    <strong>🏷 Cliente:</strong> ${STATE.vc.razon_social || '—'} · NIT ${STATE.vc.nit || '—'}<br>
+    <strong>⭐ Satisfacción:</strong> ${STATE.vc.satisfaccion}/5<br>
+  `;
+
+  STATE.validationCode = genCode();
+  const waText = buildWAText(ventas, totalVenta);
+  document.getElementById('wa-preview').textContent = waText;
+}
+
+function buildWAText(ventas, totalVenta) {
+  const loc = STATE.lat ? `📍 ${STATE.lat.toFixed(5)}, ${STATE.lng.toFixed(5)}` : '📍 Sin ubicación';
+  const now = new Date().toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'})
+    + ' · ' + new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+
+  const ventasBlock = ventas.length
+    ? ventas.map(r => `   📦 ${r.producto}: ${r.cantidad} uds × $${r.precio.toLocaleString('es-CO')} = $${r.subtotal.toLocaleString('es-CO')}`).join('\n')
+    : '   (Sin ventas registradas)';
+
+  return [
+    `🏢 REPORTE DE VISITA`,
+    `Gestión de Campo · Field Sales`,
+    `${'─'.repeat(30)}`,
+    ``,
+    `📅 ${now}`,
+    `📣 CAMPAÑA: ${STATE.campana}`,
+    `👤 USUARIO: ${STATE.usuario} (CC ${STATE.cedula})`,
+    `🏪 PDV: ${STATE.pdv}`,
+    loc,
+    ``,
+    `${'─'.repeat(30)}`,
+    `🛒 VENTAS:`,
+    ventasBlock,
+    ``,
+    `💰 TOTAL: $${totalVenta.toLocaleString('es-CO')}`,
+    ``,
+    `${'─'.repeat(30)}`,
+    `🗣 VOZ DEL CONSUMIDOR:`,
+    `   🏷 Cliente: ${STATE.vc.razon_social || '—'}`,
+    `   🏷 NIT: ${STATE.vc.nit || '—'}`,
+    `   📍 Zona: ${STATE.vc.ubicacion_geo || '—'} · ${STATE.vc.localidad || '—'}`,
+    `   ⭐ Satisfacción: ${STATE.vc.satisfaccion}/5`,
+    `   🏆 Factor compra: ${STATE.vc.factor_determinante || '—'}`,
+    `   👨‍💼 Vendedor: ${STATE.vc.calificacion_vendedor || '—'}`,
+    `   📊 Vitrina: ${STATE.vc.participacion_vitrina}%`,
+    `   🚚 Proveedor: ${STATE.vc.proveedor_principal || '—'}`,
+    ``,
+    `🔒 Código: ${STATE.validationCode}`,
+    `${'─'.repeat(30)}`,
+    `#GestiónDeCampo #FieldSales`,
+  ].join('\n');
+}
+
+/* ── SUBMIT ──────────────────────────────────────────────── */
+async function handleSubmit() {
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  const ventas = getSalesData();
+  const totalVenta = ventas.reduce((s,r) => s + r.subtotal, 0);
+  const waText = buildWAText(ventas, totalVenta);
+
+  const fd = new FormData();
+  fd.append('action', 'submit');
+  fd.append('validation_code', STATE.validationCode);
+  fd.append('campana',  STATE.campana);
+  fd.append('usuario',  STATE.usuario);
+  fd.append('cedula',   STATE.cedula);
+  fd.append('contacto', STATE.contacto);
+  fd.append('pdv',      STATE.pdv);
+  fd.append('lat',      STATE.lat || '');
+  fd.append('lng',      STATE.lng || '');
+  fd.append('foto_url', '');  // In a full implementation, upload photoB64 to Drive first
+  fd.append('ventas',   JSON.stringify(ventas));
+
+  // VC fields
+  Object.entries(STATE.vc).forEach(([k, v]) => fd.append(k, v || ''));
+
+  try {
+    await fetch(APPS_SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors' });
+  } catch(e) {
+    console.warn('Submit warning (no-cors expected):', e);
+  }
+
+  document.getElementById('modal-preview').textContent = waText;
+  document.getElementById('modal').classList.add('show');
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M22 2L15 22l-4-9-9-4 20-7z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg> Enviar Todo`;
+}
+
+function copyReport() {
+  const text = document.getElementById('modal-preview').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const b = document.querySelector('.btn-copy');
+    b.textContent = '✅ ¡Copiado! Pégalo en WhatsApp';
+    setTimeout(() => { b.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg> Copiar para WhatsApp`; }, 3000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('✅ ¡Copiado! Pégalo en el grupo de WhatsApp.');
+  });
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  // Reset to step 1
+  goStep(1);
+  // Clear key fields
+  document.getElementById('s-campana').value = '';
+  document.getElementById('card-user').style.display = 'none';
+  document.getElementById('btn-1').disabled = true;
+  document.getElementById('s-pdv').value = '';
+  document.getElementById('btn-2').disabled = true;
+  STATE.lat = null; STATE.lng = null; STATE.photoB64 = '';
+  document.getElementById('loc-status').innerHTML = '<span class="loc-chip">📍 Haz clic para solicitar ubicación</span>';
+  document.getElementById('photo-preview').classList.remove('show');
+  document.getElementById('photo-box').classList.remove('captured');
+  document.getElementById('photo-box').querySelector('.media-title').textContent = 'Foto de Entrada al PDV';
+  document.getElementById('btn-3').disabled = true;
+  document.getElementById('sales-tbody').innerHTML = '';
+  calcSalesTotals();
+  Object.assign(STATE, { campana:'', usuario:'', cedula:'', contacto:'', pdv:'', validationCode:'' });
+}
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
+  return c;
+}
+</script>
+</body>
+</html>
